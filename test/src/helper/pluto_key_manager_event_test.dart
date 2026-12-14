@@ -146,8 +146,8 @@ void main() {
       await buildWidget(tester: tester, callback: callback);
 
       const key = LogicalKeyboardKey.control;
-      await simulateKeyDownEvent(key);
-      await simulateKeyDownEvent(LogicalKeyboardKey.keyC);
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyC);
       expect(keyManagerEvent!.isCtrlC, true);
       await simulateKeyUpEvent(LogicalKeyboardKey.keyC);
       await simulateKeyUpEvent(key);
@@ -160,8 +160,8 @@ void main() {
       await buildWidget(tester: tester, callback: callback);
 
       const key = LogicalKeyboardKey.control;
-      await simulateKeyDownEvent(key);
-      await simulateKeyDownEvent(LogicalKeyboardKey.keyV);
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyV);
       expect(keyManagerEvent!.isCtrlV, true);
       await simulateKeyUpEvent(LogicalKeyboardKey.keyV);
       await simulateKeyUpEvent(key);

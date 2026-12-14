@@ -41,6 +41,14 @@ abstract class IRowState {
 
   PlutoRowColorCallback? get rowColorCallback;
 
+  PlutoRowBorderCallback? get rowBorderCallback;
+
+  PlutoCellTextStyleCallback? get cellTextStyleCallback;
+
+  PlutoRowIndicatorCallback? get rowIndicatorCallback;
+
+  PlutoRowLeftFloatingWidgetCallback? get rowLeftFloatingWidgetCallback;
+
   int? getRowIdxByOffset(double offset);
 
   PlutoRow? getRowByIdx(int rowIdx);

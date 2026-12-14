@@ -61,7 +61,7 @@ class PlutoColumn {
   ///   ],
   /// ),
   /// ```
-  InlineSpan? titleSpan;
+  InlineSpan Function(PlutoColumnContext context)? titleSpan;
 
   /// Customisable cell padding.
   /// It takes precedence over defaultCellPadding in PlutoGridConfiguration.
@@ -189,8 +189,17 @@ class PlutoColumn {
   /// Entering the Enter key or tapping the cell enters the Editing mode.
   bool? enableEditingMode;
 
+  bool? enableColumnBorderVertical;
+
   /// Hide the column.
   bool hide;
+
+  Widget? Function(
+    PlutoGridStateManager stateManager,
+    PlutoCell cell,
+    PlutoColumn column,
+    PlutoRow row,
+  )? customCell;
 
   PlutoColumn({
     required this.title,
@@ -225,7 +234,9 @@ class PlutoColumn {
     this.enableSetColumnsMenuItem = true,
     this.enableAutoEditing = false,
     this.enableEditingMode = true,
+    this.enableColumnBorderVertical,
     this.hide = false,
+    this.customCell,
   })  : _key = UniqueKey(),
         _checkReadOnly = checkReadOnly;
 

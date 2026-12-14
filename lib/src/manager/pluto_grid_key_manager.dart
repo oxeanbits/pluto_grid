@@ -66,8 +66,8 @@ class PlutoGridKeyManager {
     final movingStream =
         _subject.stream.where((event) => event.needsThrottle).transform(
               ThrottleStreamTransformer(
-                (s) => TimerStream<PlutoKeyManagerEvent>(
-                    s, const Duration(milliseconds: 1)),
+            (PlutoKeyManagerEvent keyEvent) =>
+                TimerStream(keyEvent, const Duration(milliseconds: 1)),
               ),
             );
 

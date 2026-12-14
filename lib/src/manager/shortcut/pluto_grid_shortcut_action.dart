@@ -402,13 +402,14 @@ class PlutoGridActionDefaultEnterKey extends PlutoGridShortcutAction {
     PlutoGridStateManager stateManager,
   ) {
     final enterKeyAction = stateManager.configuration.enterKeyAction;
+    HardwareKeyboard instance = HardwareKeyboard.instance;
 
     if (enterKeyAction.isNone) {
       return;
     }
 
     if (enterKeyAction.isEditingAndMoveDown) {
-      if (HardwareKeyboard.instance.isShiftPressed) {
+      if (instance.isShiftPressed) {
         stateManager.moveCurrentCell(
           PlutoMoveDirection.up,
           notify: false,
@@ -420,7 +421,7 @@ class PlutoGridActionDefaultEnterKey extends PlutoGridShortcutAction {
         );
       }
     } else if (enterKeyAction.isEditingAndMoveRight) {
-      if (HardwareKeyboard.instance.isShiftPressed) {
+      if (instance.isShiftPressed) {
         stateManager.moveCurrentCell(
           PlutoMoveDirection.left,
           force: true,

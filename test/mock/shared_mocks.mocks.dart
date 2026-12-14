@@ -5164,6 +5164,7 @@ class MockFocusNode extends _i1.Mock implements _i3.FocusNode {
   String toStringDeep({
     String? prefixLineOne = '',
     String? prefixOtherLines,
+    _i8.TextTreeConfiguration? parentConfiguration,
     _i3.DiagnosticLevel? minLevel = _i3.DiagnosticLevel.debug,
     int? wrapWidth = 65,
   }) =>
@@ -5174,6 +5175,7 @@ class MockFocusNode extends _i1.Mock implements _i3.FocusNode {
           {
             #prefixLineOne: prefixLineOne,
             #prefixOtherLines: prefixOtherLines,
+            #parentConfiguration: parentConfiguration,
             #minLevel: minLevel,
             #wrapWidth: wrapWidth,
           },

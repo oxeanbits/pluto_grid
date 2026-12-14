@@ -79,6 +79,10 @@ class PlutoGridStateChangeNotifier extends PlutoChangeNotifier
     this.onRowsMoved,
     this.onColumnsMoved,
     this.rowColorCallback,
+    this.rowBorderCallback,
+    this.cellTextStyleCallback,
+    this.rowIndicatorCallback,
+    this.rowLeftFloatingWidgetCallback,
     this.createHeader,
     this.createFooter,
     PlutoColumnMenuDelegate? columnMenuDelegate,
@@ -141,6 +145,18 @@ class PlutoGridStateChangeNotifier extends PlutoChangeNotifier
 
   @override
   final PlutoRowColorCallback? rowColorCallback;
+
+  @override
+  final PlutoRowBorderCallback? rowBorderCallback;
+
+  @override
+  final PlutoCellTextStyleCallback? cellTextStyleCallback;
+
+  @override
+  final PlutoRowIndicatorCallback? rowIndicatorCallback;
+
+  @override
+  final PlutoRowLeftFloatingWidgetCallback? rowLeftFloatingWidgetCallback;
 
   @override
   final CreateHeaderCallBack? createHeader;
@@ -223,6 +239,10 @@ class PlutoGridStateManager extends PlutoGridStateChangeNotifier {
     super.onRowsMoved,
     super.onColumnsMoved,
     super.rowColorCallback,
+    super.rowBorderCallback,
+    super.cellTextStyleCallback,
+    super.rowIndicatorCallback,
+    super.rowLeftFloatingWidgetCallback,
     super.createHeader,
     super.createFooter,
     super.columnMenuDelegate,

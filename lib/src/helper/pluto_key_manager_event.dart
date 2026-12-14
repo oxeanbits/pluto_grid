@@ -5,6 +5,8 @@ class PlutoKeyManagerEvent {
   FocusNode focusNode;
   KeyEvent event;
 
+  HardwareKeyboard instance = HardwareKeyboard.instance;
+
   PlutoKeyManagerEvent({
     required this.focusNode,
     required this.event,
@@ -94,16 +96,15 @@ class PlutoKeyManagerEvent {
   }
 
   bool get isShiftPressed {
-    return HardwareKeyboard.instance.isShiftPressed;
+    return instance.isShiftPressed;
   }
 
   bool get isCtrlPressed {
-    return HardwareKeyboard.instance.isMetaPressed ||
-        HardwareKeyboard.instance.isControlPressed;
+    return instance.isMetaPressed || instance.isControlPressed;
   }
 
   bool get isAltPressed {
-    return HardwareKeyboard.instance.isAltPressed;
+    return instance.isAltPressed;
   }
 
   bool get isModifierPressed {

@@ -30,6 +30,8 @@ class PlutoColumnTitleState extends PlutoStateWithChange<PlutoColumnTitle> {
 
   PlutoColumnSort _sort = PlutoColumnSort.none;
 
+  bool _isHoveringIcon = false;
+
   bool get showContextIcon {
     return widget.column.enableContextMenu ||
         widget.column.enableDropToResize ||
@@ -69,14 +71,15 @@ class PlutoColumnTitleState extends PlutoStateWithChange<PlutoColumnTitle> {
   }
 
   void _showContextMenu(BuildContext context, Offset position) async {
-    final selected = await showColumnMenu(
+    List<PopupMenuEntry> items = stateManager.columnMenuDelegate.buildMenuItems(
+      stateManager: stateManager,
+      column: widget.column,
+    );
+
+    final selected = await stateManager.columnMenuDelegate.showColumnMenu(
       context: context,
       position: position,
-      backgroundColor: stateManager.style.menuBackgroundColor,
-      items: stateManager.columnMenuDelegate.buildMenuItems(
-        stateManager: stateManager,
-        column: widget.column,
-      ),
+      items: items,
     );
 
     if (context.mounted) {
@@ -122,10 +125,75 @@ class PlutoColumnTitleState extends PlutoStateWithChange<PlutoColumnTitle> {
     _isPointMoving = false;
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _titleIcons() {
     final style = stateManager.configuration.style;
 
+    bool isViewNormal =
+        stateManager.configuration.style.columnIconViewType.isNormal;
+
+    Widget? leadingIcon;
+
+    try {
+      leadingIcon = stateManager.columnMenuDelegate.leadingIcon(widget.column);
+    } catch (e) {
+      leadingIcon;
+    }
+
+    Widget sortIcon = Visibility(
+      visible: _isHoveringIcon || isViewNormal || isSortingIcon(),
+      child: PlutoGridColumnSortIcon(
+        sort: _sort,
+        ascendingIcon: style.columnAscendingIcon,
+        descendingIcon: style.columnDescendingIcon,
+      ),
+    );
+
+    Widget icon = PlutoGridColumnIcon(
+      color: style.iconColor,
+      icon: widget.column.enableContextMenu
+          ? style.columnContextIcon
+          : style.columnResizeIcon,
+    );
+
+    Widget iconButton = Visibility(
+      visible: _isHoveringIcon || isViewNormal || leadingIcon != null,
+      child: IconButton(
+        icon: leadingIcon ?? icon,
+        iconSize: style.iconSize,
+        mouseCursor: SystemMouseCursors.click,
+        onPressed: null,
+      ),
+    );
+
+    Widget dragging = MouseRegion(
+      cursor: contextMenuCursor,
+      hitTestBehavior: HitTestBehavior.translucent,
+      child: Container(width: 5),
+    );
+
+    return Row(
+      children: [
+        iconButton,
+        sortIcon,
+        dragging,
+      ],
+    );
+  }
+
+  bool isSortingIcon() {
+    switch (_sort) {
+      case PlutoColumnSort.ascending:
+      case PlutoColumnSort.descending:
+        return true;
+
+      case PlutoColumnSort.none:
+      default:
+        return false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final columnWidget = _SortableWidget(
       stateManager: stateManager,
       column: widget.column,
@@ -140,69 +208,95 @@ class PlutoColumnTitleState extends PlutoStateWithChange<PlutoColumnTitle> {
       height: widget.height,
       child: Align(
         alignment: Alignment.center,
-        child: IconButton(
-          icon: PlutoGridColumnIcon(
-            sort: _sort,
-            color: style.iconColor,
-            icon: widget.column.enableContextMenu
-                ? style.columnContextIcon
-                : style.columnResizeIcon,
-            ascendingIcon: style.columnAscendingIcon,
-            descendingIcon: style.columnDescendingIcon,
-          ),
-          iconSize: style.iconSize,
-          mouseCursor: contextMenuCursor,
-          onPressed: null,
-        ),
+        child: _titleIcons(),
       ),
     );
 
-    return Stack(
-      children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          child: widget.column.enableColumnDrag
-              ? _DraggableWidget(
-                  stateManager: stateManager,
-                  column: widget.column,
-                  child: columnWidget,
-                )
-              : columnWidget,
+    Color? columnColor =
+        stateManager.configuration.style.columnsBackgroundColor;
+
+    Color? columnHoverColor =
+        stateManager.configuration.style.columnsBackgroundHoverColor ??
+            columnColor;
+
+    return mouseHouverTitle(
+      Container(
+        color: _isHoveringIcon ? columnHoverColor : columnColor,
+        child: Stack(
+          children: [
+            title(columnWidget),
+            if (showContextIcon) buildIcons(contextMenuIcon),
+          ],
         ),
-        if (showContextIcon)
-          Positioned.directional(
-            textDirection: stateManager.textDirection,
-            end: -3,
-            child: enableGesture
-                ? Listener(
-                    onPointerDown: _handleOnPointDown,
-                    onPointerMove: _handleOnPointMove,
-                    onPointerUp: _handleOnPointUp,
-                    child: contextMenuIcon,
-                  )
-                : contextMenuIcon,
-          ),
-      ],
+      ),
+    );
+  }
+
+  Widget mouseHouverTitle(Widget child) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHoveringIcon = true),
+      onExit: (_) => setState(() => _isHoveringIcon = false),
+      child: child,
+    );
+  }
+
+  Positioned buildIcons(SizedBox contextMenuIcon) {
+    return Positioned.directional(
+      textDirection: stateManager.textDirection,
+      end: 0,
+      child: enableGesture
+          ? Listener(
+              onPointerDown: _handleOnPointDown,
+              onPointerMove: _handleOnPointMove,
+              onPointerUp: _handleOnPointUp,
+              behavior: HitTestBehavior.translucent,
+              child: contextMenuIcon,
+            )
+          : contextMenuIcon,
+    );
+  }
+
+  Positioned title(_SortableWidget columnWidget) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      child: widget.column.enableColumnDrag
+          ? _DraggableWidget(
+              stateManager: stateManager,
+              column: widget.column,
+              child: columnWidget,
+            )
+          : columnWidget,
     );
   }
 }
 
 class PlutoGridColumnIcon extends StatelessWidget {
-  final PlutoColumnSort? sort;
-
   final Color color;
 
   final IconData icon;
+
+  const PlutoGridColumnIcon({
+    this.color = Colors.black26,
+    this.icon = Icons.dehaze,
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(icon, color: color);
+  }
+}
+
+class PlutoGridColumnSortIcon extends StatelessWidget {
+  final PlutoColumnSort? sort;
 
   final Icon? ascendingIcon;
 
   final Icon? descendingIcon;
 
-  const PlutoGridColumnIcon({
+  const PlutoGridColumnSortIcon({
     this.sort,
-    this.color = Colors.black26,
-    this.icon = Icons.dehaze,
     this.ascendingIcon,
     this.descendingIcon,
     super.key,
@@ -210,6 +304,13 @@ class PlutoGridColumnIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Visibility(
+      visible: sort != PlutoColumnSort.none,
+      child: getIcon(),
+    );
+  }
+
+  Widget getIcon() {
     switch (sort) {
       case PlutoColumnSort.ascending:
         return ascendingIcon == null
@@ -228,11 +329,9 @@ class PlutoGridColumnIcon extends StatelessWidget {
                 color: Colors.red,
               )
             : descendingIcon!;
+
       default:
-        return Icon(
-          icon,
-          color: color,
-        );
+        return Container();
     }
   }
 }
@@ -280,7 +379,8 @@ class _DraggableWidget extends StatelessWidget {
             height: stateManager.columnHeight,
             backgroundColor:
                 stateManager.configuration.style.gridBackgroundColor,
-            borderColor: stateManager.configuration.style.gridBorderColor,
+            borderColor:
+                stateManager.configuration.style.gridBorderColor ?? Colors.red,
             child: Text(
               column.title,
               style: stateManager.configuration.style.columnTextStyle.copyWith(
@@ -354,20 +454,19 @@ class _ColumnWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DragTarget<PlutoColumn>(
-      onWillAcceptWithDetails: (DragTargetDetails<PlutoColumn> details) {
-        return details.data.key != column.key &&
-            !stateManager.limitMoveColumn(
-              column: details.data,
-              targetColumn: column,
-            );
-      },
-      onAcceptWithDetails: (DragTargetDetails<PlutoColumn> details) {
-        if (details.data.key != column.key) {
-          stateManager.moveColumn(column: details.data, targetColumn: column);
-        }
-      },
+      onWillAcceptWithDetails: (details) => acceptColumnToDrag(details.data),
+      onAcceptWithDetails: (details) => acceptColumnToMove(details.data),
       builder: (dragContext, candidate, rejected) {
         final bool noDragTarget = candidate.isEmpty;
+
+        bool hasLeadingIcon = false;
+
+        try {
+          hasLeadingIcon =
+              stateManager.columnMenuDelegate.leadingIcon(column) != null;
+        } catch (e) {
+          hasLeadingIcon = false;
+        }
 
         final style = stateManager.style;
 
@@ -380,12 +479,14 @@ class _ColumnWidget extends StatelessWidget {
                   ? column.backgroundColor
                   : style.dragTargetColumnColor,
               border: BorderDirectional(
-                end: style.enableColumnBorderVertical
+                end: column.enableColumnBorderVertical ??
+                        style.enableColumnBorderVertical
                     ? BorderSide(color: style.borderColor, width: 1.0)
                     : BorderSide.none,
               ),
             ),
-            child: Padding(
+            child: Container(
+              margin: hasLeadingIcon ? const EdgeInsets.only(right: 25) : null,
               padding: padding,
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -409,6 +510,21 @@ class _ColumnWidget extends StatelessWidget {
         );
       },
     );
+  }
+
+  void acceptColumnToMove(PlutoColumn columnToMove) {
+    if (columnToMove.key != column.key) {
+      stateManager.moveColumn(column: columnToMove, targetColumn: column);
+    }
+  }
+
+  bool acceptColumnToDrag(PlutoColumn? columnToDrag) {
+    return columnToDrag != null &&
+        columnToDrag.key != column.key &&
+        !stateManager.limitMoveColumn(
+          column: columnToDrag,
+          targetColumn: column,
+        );
   }
 }
 
@@ -529,7 +645,13 @@ class _ColumnTextWidgetState extends PlutoStateWithChange<_ColumnTextWidget> {
       widget.column.titleSpan == null ? widget.column.title : null;
 
   List<InlineSpan> get _children => [
-        if (widget.column.titleSpan != null) widget.column.titleSpan!,
+        if (widget.column.titleSpan != null)
+          widget.column.titleSpan!(
+            PlutoColumnContext(
+              column: widget.column,
+              stateManager: stateManager,
+            ),
+          ),
         if (_isFilteredList)
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,

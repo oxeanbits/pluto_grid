@@ -699,7 +699,7 @@ void main() {
       'If columnAscendingIcon is set, the set icon should appear.',
       (tester) async {
         final target = find.descendant(
-          of: find.byType(PlutoColumnTitle),
+          of: find.byType(PlutoGridColumnSortIcon),
           matching: find.byType(Icon),
         );
 
@@ -729,7 +729,7 @@ void main() {
       'If columnDescendingIcon is set, the set icon should appear.',
       (tester) async {
         final target = find.descendant(
-          of: find.byType(PlutoColumnTitle),
+          of: find.byType(PlutoGridColumnSortIcon),
           matching: find.byType(Icon),
         );
 
@@ -737,6 +737,132 @@ void main() {
 
         expect(icon.icon, Icons.arrow_downward);
         expect(icon.color, Colors.pink);
+      },
+    );
+
+    group('columnIconViewType', () {
+      aColumnWithConfiguration(
+        const PlutoGridConfiguration(
+          style: PlutoGridStyleConfig(
+            columnIconViewType: ColumnIconViewType.normal,
+          ),
+        ),
+        column: PlutoColumn(
+          title: 'column title',
+          field: 'column_field_name',
+          type: PlutoColumnType.text(),
+          sort: PlutoColumnSort.descending,
+        ),
+      ).test(
+        'If columnIconViewType is normal, icons should always appear.',
+        (tester) async {
+          expect(find.byType(IconButton), findsOneWidget);
+        },
+      );
+
+      aColumnWithConfiguration(
+        const PlutoGridConfiguration(
+          style: PlutoGridStyleConfig(
+            columnIconViewType: ColumnIconViewType.hover,
+          ),
+        ),
+        column: PlutoColumn(
+          title: 'column title',
+          field: 'column_field_name',
+          type: PlutoColumnType.text(),
+        ),
+      ).test(
+        'If columnIconViewType is hover, the icons should appear when you hover on the title.',
+        (tester) async {
+          expect(find.byType(IconButton), findsNothing);
+        },
+      );
+    });
+  });
+
+  group('individual enableColumnBorderVertical', () {
+    aColumnWithConfiguration(
+      PlutoGridConfiguration configuration, {
+      bool? enableColumnBorderVertical,
+    }) {
+      return PlutoWidgetTestHelper('a column.', (tester) async {
+        when(stateManager.configuration).thenReturn(configuration);
+        when(stateManager.style).thenReturn(configuration.style);
+
+        await tester.pumpWidget(
+          buildApp(
+            column: PlutoColumn(
+              title: 'column title',
+              field: 'column_field_name',
+              type: PlutoColumnType.text(),
+              frozen: PlutoColumnFrozen.end,
+              enableColumnBorderVertical: enableColumnBorderVertical,
+            ),
+          ),
+        );
+      });
+    }
+
+    aColumnWithConfiguration(
+      const PlutoGridConfiguration(
+        style: PlutoGridStyleConfig(
+          enableColumnBorderVertical: true,
+          borderColor: Colors.deepOrange,
+        ),
+      ),
+      enableColumnBorderVertical: true,
+    ).test(
+      'if column enableColumnBorderVertical is true, should be set the border.',
+      (tester) async {
+        expect(
+          stateManager.configuration.style.enableColumnBorderVertical,
+          true,
+        );
+
+        final target = find.descendant(
+          of: find.byKey(sortableGestureKey),
+          matching: find.byType(DecoratedBox),
+        );
+
+        final container = target.evaluate().single.widget as DecoratedBox;
+
+        final BoxDecoration decoration = container.decoration as BoxDecoration;
+
+        final BorderDirectional border = decoration.border as BorderDirectional;
+
+        expect(border.end.width, 1.0);
+        expect(border.end.color, Colors.deepOrange);
+      },
+    );
+
+    aColumnWithConfiguration(
+      const PlutoGridConfiguration(
+        style: PlutoGridStyleConfig(
+          enableColumnBorderVertical: true,
+          borderColor: Colors.deepOrange,
+        ),
+      ),
+      enableColumnBorderVertical: false,
+    ).test(
+      'if column enableColumnBorderVertical is false, should not be set the border.',
+      (tester) async {
+        expect(
+          stateManager.configuration.style.enableColumnBorderVertical,
+          true,
+        );
+
+        final target = find.descendant(
+          of: find.byKey(sortableGestureKey),
+          matching: find.byType(DecoratedBox),
+        );
+
+        final container = target.evaluate().single.widget as DecoratedBox;
+
+        final BoxDecoration decoration = container.decoration as BoxDecoration;
+
+        final BorderDirectional border = decoration.border as BorderDirectional;
+
+        expect(border.end, BorderSide.none);
       },
     );
   });

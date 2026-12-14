@@ -4,6 +4,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 
+enum ColumnIconViewType {
+  normal,
+  hover;
+
+  bool get isNormal => this == ColumnIconViewType.normal;
+  bool get ishover => this == ColumnIconViewType.hover;
+}
+
 class PlutoGridConfiguration {
   /// When you select a value in the pop-up grid, it moves down.
   final bool enableMoveDownAfterSelecting;
@@ -192,12 +200,16 @@ class PlutoGridConfiguration {
 
 class PlutoGridStyleConfig {
   const PlutoGridStyleConfig({
+    this.columnsBackgroundColor,
+    this.columnsBackgroundHoverColor,
+    this.columnRowDividerColor,
     this.enableGridBorderShadow = false,
     this.enableColumnBorderVertical = true,
     this.enableColumnBorderHorizontal = true,
     this.enableCellBorderVertical = true,
     this.enableCellBorderHorizontal = true,
     this.enableRowColorAnimation = false,
+    this.columnIconViewType = ColumnIconViewType.normal,
     this.gridBackgroundColor = Colors.white,
     this.rowColor = Colors.white,
     this.oddRowColor,
@@ -248,12 +260,16 @@ class PlutoGridStyleConfig {
   });
 
   const PlutoGridStyleConfig.dark({
+    this.columnsBackgroundColor,
+    this.columnsBackgroundHoverColor,
+    this.columnRowDividerColor,
     this.enableGridBorderShadow = false,
     this.enableColumnBorderVertical = true,
     this.enableColumnBorderHorizontal = true,
     this.enableCellBorderVertical = true,
     this.enableCellBorderHorizontal = true,
     this.enableRowColorAnimation = false,
+    this.columnIconViewType = ColumnIconViewType.normal,
     this.gridBackgroundColor = const Color(0xFF111111),
     this.rowColor = const Color(0xFF111111),
     this.oddRowColor,
@@ -302,6 +318,12 @@ class PlutoGridStyleConfig {
     this.gridBorderRadius = BorderRadius.zero,
     this.gridPopupBorderRadius = BorderRadius.zero,
   });
+
+  final Color? columnsBackgroundColor;
+
+  final Color? columnsBackgroundHoverColor;
+
+  final Color? columnRowDividerColor;
 
   /// Enable borderShadow in [PlutoGrid].
   final bool enableGridBorderShadow;
@@ -370,7 +392,7 @@ class PlutoGridStyleConfig {
   final Color menuBackgroundColor;
 
   /// Set the border color of [PlutoGrid].
-  final Color gridBorderColor;
+  final Color? gridBorderColor;
 
   /// Set the border color of the widgets inside [PlutoGrid].
   ///
@@ -422,6 +444,10 @@ class PlutoGridStyleConfig {
   /// If enableContextMenu of PlutoColumn is false and enableDropToResize is true,
   /// only the width of the column can be adjusted.
   final IconData columnResizeIcon;
+
+  /// If columnIconViewType of PlutoColumn is ColumnIconViewType.normal, always show icons
+  /// If columnIconViewType of PlutoColumn is ColumnIconViewType.hover, only show icons when hover column
+  final ColumnIconViewType columnIconViewType;
 
   /// Ascending icon when sorting a column.
   ///
@@ -833,7 +859,7 @@ class PlutoGridColumnFilterConfig {
 
   final int _debounceMilliseconds;
 
-  bool get hasUserFilter => _userFilters != null && _userFilters!.isNotEmpty;
+  bool get hasUserFilter => _userFilters != null && _userFilters.isNotEmpty;
 
   List<PlutoFilterType> get filters =>
       hasUserFilter ? _userFilters! : FilterHelper.defaultFilters;
@@ -852,7 +878,7 @@ class PlutoGridColumnFilterConfig {
       return filters.first;
     }
 
-    var resolvedFilter = _userResolveDefaultColumnFilter!(column, resolver);
+    var resolvedFilter = _userResolveDefaultColumnFilter(column, resolver);
 
     assert(filters.contains(resolvedFilter));
 

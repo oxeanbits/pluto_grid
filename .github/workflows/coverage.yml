@@ -1,6 +1,9 @@
 name: Coverage
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['**/*.dart', '**/*.yml', '**/*.yaml', '**/*.gradle', '**/*.java']
   push:
     branches:
       - 'master'
@@ -8,19 +11,25 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CODECOV_TOKEN: ${{secrets.CODECOV_TOKEN}}
     steps:
       # Without this, there are no files in the directory.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v3
+      - name: Cache Flutter dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.dartServer/.analysis-driver
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.yaml', 'analysis_options.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
       # using flutter
       - uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: '3.38.10'
       - run: dart --version
       - run: flutter --version
       - run: flutter pub get
       - run: flutter test --coverage
-      # codecov.io
-      - uses: codecov/codecov-action@v5
-        with:
-          files: ./coverage/lcov.info
-          token: ${{ secrets.CODECOV_TOKEN }}
