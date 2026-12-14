@@ -11,11 +11,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      CODECOV_TOKEN: ${{secrets.CODECOV_TOKEN}}
     steps:
       # Without this, there are no files in the directory.
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Cache Flutter dependencies
         uses: actions/cache@v4
         with:
@@ -28,8 +26,13 @@ jobs:
       # using flutter
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38.10'
+          flutter-version: '3.44.x'
       - run: dart --version
       - run: flutter --version
       - run: flutter pub get
       - run: flutter test --coverage
+      # codecov.io
+      - uses: codecov/codecov-action@v5
+        with:
+          files: ./coverage/lcov.info
+          token: ${{ secrets.CODECOV_TOKEN }}
